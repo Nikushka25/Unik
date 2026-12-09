@@ -1,0 +1,85 @@
+from abc import ABC, abstractmethod
+
+# 1. Разделение интерфейсов (ISP)
+class IStudy(ABC):
+    @abstractmethod
+    def study(self):
+        pass
+
+class ITeach(ABC):
+    @abstractmethod
+    def teach(self):
+        pass
+
+class IManage(ABC):
+    @abstractmethod
+    def manage(self):
+        pass
+
+
+# 2. Реализация только нужных интерфейсов (LSP)
+class Student(IStudy):
+    def __init__(self, name):
+        self.name = name
+
+    def study(self):
+        print(f"Студент {self.name} учится и сдает экзамены.")
+
+
+class Teacher(ITeach):
+    def __init__(self, name):
+        self.name = name
+
+    def teach(self):
+        print(f"Преподаватель {self.name} проводит занятия.")
+
+
+class HeadOfDepartment(ITeach, IManage):
+    def __init__(self, name):
+        self.name = name
+
+    def teach(self):
+        print(f"Заведующий {self.name} читает лекции.")
+
+    def manage(self):
+        print(f"Заведующий {self.name} управляет кафедрой.")
+
+
+# 3. Инверсия зависимостей (DIP) - клиент зависит от абстракций
+class University:
+    def __init__(self):
+        self.teachers = []
+        self.students = []
+
+    def add_teacher(self, teacher: ITeach):
+        self.teachers.append(teacher)
+
+    def add_student(self, student: IStudy):
+        self.students.append(student)
+
+        def start_day(self):
+        print("\n--- Начало учебного дня ---")
+        for t in self.teachers:
+            t.teach()
+        for s in self.students:
+            s.study()
+        for student in self.students:
+            student.study()
+
+
+# Демонстрация
+if __name__ == "__main__":
+    uni = University()
+
+    # Создаем объекты
+    student1 = Student("Иванов И.И.")
+    teacher1 = Teacher("Петров П.П.")
+    head1 = HeadOfDepartment("Сидоров С.С.")
+
+    # Внедрение зависимости (DIP)
+    uni.add_student(student1)
+    uni.add_teacher(teacher1)
+    uni.add_teacher(head1)  # Заведующий тоже умеет преподавать
+
+    # Запускаем процесс
+    uni.start_day()
