@@ -1,0 +1,42 @@
+// ============================================================
+//                  КЛИЕНТ (ТОЧКА ВХОДА)
+// ============================================================
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.WriteLine("=== ДЕМОНСТРАЦИЯ ПАТТЕРНА АДАПТЕР (ОБЪЕКТОВ) ===\n");
+
+            GasCylinder cylinder = new GasCylinder(0.5, 2.0, 0.032);
+            ITarget adapter = new CylinderAdapter(cylinder);
+
+            Console.WriteLine(adapter.GetData());
+            Console.WriteLine($"Изменение давления при нагреве с 20°C на 10°C: {adapter.CalculateDp(20, 10):F2} Па");
+            
+            Console.WriteLine("Увеличиваем массу газа на 0.5 кг...");
+            adapter.ModifMass(0.5);
+            Console.WriteLine(adapter.GetData());
+
+            Console.WriteLine("\n=====================================================\n");
+            Console.WriteLine("=== ДЕМОНСТРАЦИЯ ПАТТЕРНА ФАСАД ===\n");
+
+            InsuranceFacade facade = new InsuranceFacade();
+            double area = 100;
+            int residents = 3;
+            int year = 2010;
+            double wear = 15.5;
+            int term = 1;
+
+            Console.WriteLine($"Параметры: Площадь={area} кв.м, Жильцов={residents}, Год={year}, Износ={wear}%, Срок={term} лет\n");
+
+            double aptCost = facade.CalculateApartmentInsurance(area, residents, year, wear, term);
+            double townCost = facade.CalculateTownhouseInsurance(area, residents, year, wear, term);
+            double cotCost = facade.CalculateCottageInsurance(area, residents, year, wear, term);
+
+            Console.WriteLine($"Страховой взнос для Квартиры: {aptCost:F2} руб.");
+            Console.WriteLine($"Страховой взнос для Таун-хауса: {townCost:F2} руб.");
+            Console.WriteLine($"Страховой взнос для Коттеджа: {cotCost:F2} руб.");
+            
+            Console.ReadLine();
+        }
+    }
