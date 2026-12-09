@@ -1,0 +1,119 @@
+using System;
+
+namespace PhoneStateApp
+{
+    // 1. Интерфейс состояния
+    public interface IPhoneState
+    {
+        void Call(Phone phone);
+        void Answer(Phone phone);
+        void EndCall(Phone phone);
+        void TopUp(Phone phone, double amount);
+        string GetStateName();
+    }
+
+    // 2. Контекст (сам телефон)
+    public class Phone
+    {
+        public string Number { get; set; }
+        public double Balance { get; set; }
+
+        public IPhoneState State { get; set; }
+
+        public Phone(string number, double initialBalance)
+        {
+            Number = number;
+            Balance = initialBalance;
+            State = initialBalance > 0 ? (IPhoneState)new WaitingState() : new BlockedState();
+        }
+
+        public void Call() => State.Call(this);
+        public void Answer() => State.Answer(this);
+        public void EndCall() => State.EndCall(this);
+        public void TopUp(double amount) => State.TopUp(this, amount);
+
+        public void ChangeState(IPhoneState newState)
+        {
+            State = newState;
+        }
+    }
+
+    // 3. Конкретное состояние: Ожидание
+    public class WaitingState : IPhoneState
+    {
+        public void Call(Phone phone) => Console.WriteLine("Ошибка: Сначала дождитесь входящего звонка.");
+        public void Answer(Phone phone) => Console.WriteLine("Ошибка: Нет входящего звонка.");
+        public void EndCall(Phone phone) => Console.WriteLine("Ошибка: Вы не в разговоре.");
+
+        public void TopUp(Phone phone, double amount)
+        {
+            phone.Balance += amount;
+            Console.WriteLine($"Баланс пополнен на {amount}. Текущий баланс: {phone.Balance}");
+        }
+        public string GetStateName() => "Ожидание";
+    }
+
+    // 4. Конкретное состояние: Звонок
+    public class RingingState : IPhoneState
+    {
+        public void Call(Phone phone) => Console.WriteLine("Ошибка: Линия занята (входящий звонок).");
+
+        public void Answer(Phone phone)
+        {
+            Console.WriteLine("Вы ответили на звонок.");
+            phone.ChangeState(new TalkingState());
+        }
+
+        public void EndCall(Phone phone) => Console.WriteLine("Ошибка: Вы не в разговоре.");
+
+        public void TopUp(Phone phone, double amount)
+        {
+            phone.Balance += amount;
+            Console.WriteLine($"Баланс пополнен на {amount}. Текущий баланс: {phone.Balance}");
+        }
+        public string GetStateName() => "Звонок";
+    }
+
+    // 5. Конкретное состояние: Разговор 
+    public class TalkingState : IPhoneState
+    {
+        public void Call(Phone phone) => Console.WriteLine("Ошибка: Линия занята (вы в разговоре).");
+        public void Answer(Phone phone) => Console.WriteLine("Ошибка: Вы уже говорите.");
+        
+        public void EndCall(Phone phone)
+        {
+            Console.WriteLine("Разговор завершен.");
+            phone.ChangeState(new WaitingState());
+        }
+
+        public void TopUp(Phone phone, double amount)
+        {
+            phone.Balance += amount;
+            Console.WriteLine($"Баланс пополнен на {amount}. Текущий баланс: {phone.Balance}");
+            if (phone.Balance < 0)
+            {
+                phone.ChangeState(new BlockedState());
+            }
+        }
+        public string GetStateName() => "Разговор";
+    }
+
+    // 6. Конкретное состояние: Заблокирован 
+    public class BlockedState : IPhoneState
+    {
+        public void Call(Phone phone) => Console.WriteLine("Ошибка: Заблокирован. Пополните баланс.");
+        public void Answer(Phone phone) => Console.WriteLine("Ошибка: Заблокирован.");
+        public void EndCall(Phone phone) => Console.WriteLine("Ошибка: Заблокирован.");
+
+        public void TopUp(Phone phone, double amount)
+        {
+            phone.Balance += amount;
+            Console.WriteLine($"Баланс пополнен на {amount}. Текущий баланс: {phone.Balance}");
+            if (phone.Balance > 0)
+            {
+                phone.ChangeState(new WaitingState());
+            }
+        }
+        public string GetStateName() => "Заблокирован";
+    }
+}
