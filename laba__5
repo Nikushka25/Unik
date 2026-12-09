@@ -1,0 +1,139 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Security.Cryptography;
+
+namespace ArticleConverter
+{
+    // 1. Продукт (Product) - статья
+    public class ArticleProduct
+    {
+        private string _title;
+        private List<string> _authors = new List<string>();
+        private string _text;
+        private string _hashCode;
+
+        public void AddTitle(string title) => _title = title;
+        public void AddAuthors(List<string> authors) => _authors = authors;
+        public void AddText(string text) => _text = text;
+        public void AddHash(string hash) => _hashCode = hash;
+
+        
+        public string GetXmlResult()
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
+            sb.AppendLine("<Article>");
+            sb.AppendLine($"  <Title>{_title}</Title>");
+            sb.AppendLine("  <Authors>");
+            foreach (var author in _authors)
+            {
+                sb.AppendLine($"    <Author>{author}</Author>");
+            }
+            sb.AppendLine("  </Authors>");
+            sb.AppendLine($"  <Text>{_text}</Text>");
+            sb.AppendLine($"  <HashCode>{_hashCode}</HashCode>");
+            sb.AppendLine("</Article>");
+            return sb.ToString();
+        }
+    }
+
+    // 2. Абстрактный строитель (Builder)
+    public abstract class ArticleBuilder
+    {
+        protected ArticleProduct _product = new ArticleProduct();
+
+        public abstract void BuildTitle(string title);
+        public abstract void BuildAuthors(List<string> authors);
+        public abstract void BuildText(string text);
+        public abstract void BuildHash(string hash);
+
+        public ArticleProduct GetResult()
+        {
+            return _product;
+        }
+    }
+
+    // 3. Конкретный строитель (ConcreteBuilder)
+    public class TxtToXmlBuilder : ArticleBuilder
+    {
+        public override void BuildTitle(string title) => _product.AddTitle(title);
+        public override void BuildAuthors(List<string> authors) => _product.AddAuthors(authors);
+        public override void BuildText(string text) => _product.AddText(text);
+        public override void BuildHash(string hash) => _product.AddHash(hash);
+    }
+
+    // 4. Распорядитель (Director)
+    public class Director
+    {
+        private ArticleBuilder _builder;
+
+        public Director(ArticleBuilder builder)
+        {
+            _builder = builder;
+        }
+
+        
+        public void Construct(string title, List<string> authors, string text, string hash)
+        {
+            _builder.BuildTitle(title);
+            _builder.BuildAuthors(authors);
+            _builder.BuildText(text);
+            _builder.BuildHash(hash);
+        }
+    }
+
+    class Program
+    {
+        
+        static string ComputeSha256Hash(string rawData)
+        {
+            using (SHA256 sha256Hash = SHA256.Create())
+            {
+                byte[] bytes = sha256Hash.ComputeHash(Encoding.UTF8.GetBytes(rawData));
+                StringBuilder builder = new StringBuilder();
+                for (int i = 0; i < bytes.Length; i++)
+                {
+                    builder.Append(bytes[i].ToString("x2"));
+                }
+                return builder.ToString();
+            }
+        }
+
+        static void Main(string[] args)
+        {
+            
+            string title = "Введение в паттерны проектирования";
+            List<string> authors = new List<string> { "Иванов И.И.", "Петров П.П." };
+            string text = "Паттерн Строитель позволяет создавать сложные объекты пошагово.";
+            
+            
+            string expectedHash = ComputeSha256Hash(text);
+            
+            
+            string inputHash = expectedHash;
+            
+            
+            Console.WriteLine("--- Проверка хеш-кода статьи ---");
+            if (inputHash != expectedHash)
+            {
+                Console.WriteLine("ОШИБКА: Хеш-код не совпадает! Статья была изменена.");
+                return;
+            }
+            
+            Console.WriteLine("Хеш-код корректен. Начинаем конвертацию в XML...\n");
+
+            // Применение паттерна Строитель
+            ArticleBuilder builder = new TxtToXmlBuilder();
+            Director director = new Director(builder);
+
+            director.Construct(title, authors, text, inputHash);
+
+            ArticleProduct article = builder.GetResult();
+
+            
+            Console.WriteLine(article.GetXmlResult());
+            Console.ReadLine();
+        }
+    }
+}
