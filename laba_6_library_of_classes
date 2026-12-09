@@ -1,0 +1,133 @@
+using System;
+
+namespace StructuralPatterns
+{
+    // ============================================================
+    //               ПАТТЕРН АДАПТЕР (ОБЪЕКТОВ)
+    // ============================================================
+
+    // 1. Целевой интерфейс
+    public interface ITarget
+    {
+        double CalculateDp(int T0, int dT);
+        void ModifMass(double dm);
+        string GetData();
+    }
+
+    // 2. Адаптируемый класс (Баллон с газом)
+    public class GasCylinder
+    {
+        public double Volume { get; set; }
+        public double Mass { get; set; }
+        public double Molar { get; set; }
+
+        public GasCylinder(double volume, double mass, double molar)
+        {
+            Volume = volume;
+            Mass = mass;
+            Molar = molar;
+        }
+
+        // Уравнение Менделеева-Клапейрона: P = (m / M) * R * T / V
+        public double GetPressure(int T)
+        {
+            double R = 8.314; // Универсальная газовая постоянная
+            return (Mass / Molar) * R * (T + 273.15) / Volume;
+        }
+
+        public double AmountOfMatter()
+        {
+            return Mass / Molar;
+        }
+
+        public override string ToString()
+        {
+            return $"Баллон: Объем={Volume} м3, Масса={Mass} кг, Молярная масса={Molar} кг/моль";
+        }
+    }
+
+    // 3. Адаптер объектов
+    public class CylinderAdapter : ITarget
+    {
+        private GasCylinder _adapted;
+
+        public CylinderAdapter(GasCylinder adapted)
+        {
+            _adapted = adapted;
+        }
+
+        public double CalculateDp(int T0, int dT)
+        {
+            double P1 = _adapted.GetPressure(T0);
+            double P2 = _adapted.GetPressure(T0 + dT);
+            return P2 - P1;
+        }
+
+        public void ModifMass(double dm)
+        {
+            _adapted.Mass += dm;
+            if (_adapted.Mass < 0) _adapted.Mass = 0;
+        }
+
+        public string GetData()
+        {
+            return _adapted.ToString();
+        }
+    }
+
+    // ============================================================
+    //                       ПАТТЕРН ФАСАД
+    // ============================================================
+
+    // 4. Класс Квартира
+    public class Apartment
+    {
+        public double Calculate(double area, int residents, int year, double wear, int term)
+        {
+            return area * 10 + residents * 50 + (2026 - year) * 2 + wear * 1.5 + term * 5;
+        }
+    }
+
+    // 5. Класс Таун-хаус
+    public class Townhouse
+    {
+        public double Calculate(double area, int residents, int year, double wear, int term)
+        {
+            return area * 15 + residents * 70 + (2026 - year) * 2.5 + wear * 2 + term * 8;
+        }
+    }
+
+    // 6. Класс Коттедж
+    public class Cottage
+    {
+        public double Calculate(double area, int residents, int year, double wear, int term)
+        {
+            return area * 20 + residents * 100 + (2026 - year) * 3 + wear * 2.5 + term * 12;
+        }
+    }
+
+    // 7. Фасад
+    public class InsuranceFacade
+    {
+        private Apartment _apartment = new Apartment();
+        private Townhouse _townhouse = new Townhouse();
+        private Cottage _cottage = new Cottage();
+
+        public double CalculateApartmentInsurance(double area, int residents, int year, double wear, int term)
+        {
+            return _apartment.Calculate(area, residents, year, wear, term);
+        }
+
+        public double CalculateTownhouseInsurance(double area, int residents, int year, double wear, int term)
+        {
+            return _townhouse.Calculate(area, residents, year, wear, term);
+        }
+
+        public double CalculateCottageInsurance(double area, int residents, int year, double wear, int term)
+        {
+            return _cottage.Calculate(area, residents, year, wear, term);
+        }
+    }
+
+    
+}
