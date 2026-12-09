@@ -31,7 +31,7 @@ namespace StructuralPatterns
         // Уравнение Менделеева-Клапейрона: P = (m / M) * R * T / V
         public double GetPressure(int T)
         {
-            double R = 8.314; // Универсальная газовая постоянная
+            double R = 8.314; 
             return (Mass / Molar) * R * (T + 273.15) / Volume;
         }
 
